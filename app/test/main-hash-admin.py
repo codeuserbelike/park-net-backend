@@ -18,10 +18,10 @@ async def lifespan(app: FastAPI):
         test_password = "admin_password"
         test_hash = get_password_hash(test_password)
         print(f"\n🔒 PRUEBA DE SEGURIDAD:")
-        print(f"Contraseña original: {test_password}")
-        print(f"Hash generado: {test_hash}")
-        print(f"Verificación exitosa: {verify_password(test_password, test_hash)}")
-        print(f"Verificación fallida: {verify_password('wrong_password', test_hash)}\n")
+        # No se imprimen contraseñas, hashes ni resultados derivados de ellos (CWE-532).
+        if not verify_password(test_password, test_hash) or verify_password('wrong_password', test_hash):
+            raise RuntimeError("La verificación de hashing bcrypt falló")
+        print("Hashing bcrypt verificado correctamente.\n")
         
         admin_user = User(
             full_name="Admin Principal",

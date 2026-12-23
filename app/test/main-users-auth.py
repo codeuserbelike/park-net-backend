@@ -29,10 +29,10 @@ async def lifespan(app: FastAPI):
         test_password = "admin_password" # Contraseña por defecto para el admin
         test_hash = get_password_hash(test_password)
         print(f"\n🔒 PRUEBA DE SEGURIDAD INTERNA (main.py):")
-        print(f"Contraseña original: {test_password}")
-        print(f"Hash generado: {test_hash}")
-        print(f"Verificación exitosa: {verify_password(test_password, test_hash)}")
-        print(f"Verificación fallida (pass incorrecta): {verify_password('wrong_password', test_hash)}\n")
+        # No se imprimen contraseñas, hashes ni resultados derivados de ellos (CWE-532).
+        if not verify_password(test_password, test_hash) or verify_password('wrong_password', test_hash):
+            raise RuntimeError("La verificación de hashing bcrypt falló")
+        print("Hashing bcrypt verificado correctamente.\n")
         
         # Creamos la instancia del modelo User para el administrador
         admin_user_data = User(
@@ -49,8 +49,7 @@ async def lifespan(app: FastAPI):
         try:
             # Insertamos el documento directamente en la colección 'users'
             result = await db.users.insert_one(admin_user_data.model_dump(by_alias=True, exclude_unset=True))
-            print(f"✅ Usuario administrador creado con ID: {result.inserted_id}")
-            print(f"   Credenciales iniciales: CC='0000000000', Contraseña='{test_password}'")
+            print("✅ Usuario administrador creado (CC='0000000000'). Cambia la contraseña por defecto tras el primer inicio de sesión.")
         except Exception as e:
             print(f"❌ Error al crear el usuario administrador: {e}")
     else:

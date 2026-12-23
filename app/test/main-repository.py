@@ -54,8 +54,14 @@ async def lifespan(app: FastAPI):
     update_data = {"phone_number": "+573002222222", "apartment": "Torre Test, Apto 202"}
     updated_user = await user_repo.update(user_id, update_data)
     print("\n✅ Usuario actualizado:")
-    print(f"Teléfono actualizado: {updated_user.phone_number}") # type: ignore
-    print(f"Apartamento actualizado: {updated_user.apartment}") # type: ignore
+    # Se valida sin imprimir datos personales (teléfono/dirección) ni expresiones derivadas en consola (CWE-532).
+    if (
+        updated_user is None
+        or updated_user.phone_number != update_data["phone_number"]
+        or updated_user.apartment != update_data["apartment"]
+    ):
+        raise RuntimeError("Los datos actualizados del usuario no coinciden")
+    print("Campos de contacto y ubicación verificados correctamente.")
     
     # 4. Prueba de búsqueda por query
     query_user = await user_repo.find_one({"email": "admin_test@condominio.com"})
